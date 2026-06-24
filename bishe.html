@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+    <meta name="renderer" content="webkit">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>智能农情监控与预警系统</title>
+    <!-- Bootstrap 5  -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 字体图标 -->
+    <link rel="stylesheet" href="css/iconfont.css">
+    <!-- nstSlider 样式 -->
+    <link rel="stylesheet" href="css/jquery.nstSlider.css">
+    <!-- 自定义样式 -->
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #4caf50;
+            --primary-bg: #e8f5e9;
+            --accent-blue: #1976d2;
+            --accent-orange: #ff9800;
+            --gray-bg: #f0f7f0;;
+            --card-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        body {
+            background-color: var(--gray-bg);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        .head {
+            background: rgb(173, 238, 188);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            margin-bottom: 1rem;
+            padding: 1rem 2rem;
+            border-radius: 0 0 1rem 1rem;
+        }
+
+        .head h1 {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .head small {
+            color: #6c757d;
+        }
+
+        .suite-tab {
+            margin: 1rem 0;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .suite-tab .nav-link {
+            color: #495057;
+            cursor: pointer;
+            font-weight: 500;
+            border: none;
+            background: none;
+            padding: 0.75rem 1.25rem;
+            transition: color 0.15s ease-in-out;
+        }
+
+        .suite-tab .nav-link.active {
+            color: var(--primary) !important;
+            border-bottom: 3px solid var(--primary) !important;
+            font-weight: 600;
+            background: transparent;
+        }
+
+        .suite-tab .nav-link:hover {
+            color: var(--primary-light);
+        }
+
+        .card {
+            border: none;
+            border-radius: 1rem;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            background-color: rgb(200, 236, 206);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .card-header {
+            background-color: rgb(185, 232, 209);
+            border-bottom: 2px solid var(--primary-bg);
+            font-weight: 600;
+            color: #040c08;
+            border-radius: 1rem 1rem 0 0 !important;
+            padding: 0.9rem 1.25rem;
+        }
+
+        .card-body {
+            padding: 1.25rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-light);
+            border-color: var(--primary-light);
+        }
+
+        .btn-outline-secondary {
+            border-color: #dee2e6;
+            color: #6c757d;
+        }
+
+        .btn-outline-secondary:hover {
+            background-color: var(--primary-bg);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-success {
+            background-color: #2e7d32;
+            border-color: #2e7d32;
+        }
+
+        .btn-success:hover {
+            background-color: #1b5e20;
+            border-color: #1b5e20;
+        }
+
+        .float-right {
+            float: right !important;
+        }
+
+        .text-danger {
+            color: #d32f2f !important;
+        }
+
+        .text-success {
+            color: var(--primary) !important;
+        }
+
+        /* 图表容器 */
+        .thermometerBlock, .dialBlock, .chartBlock {
+            min-height: 200px;
+            height: 200px;
+            background: rgb(255, 255, 255);
+            border: 1px solid #923d3d;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .device-img {
+            max-width: 80px;
+            max-height: 80px;
+            object-fit: contain;
+            margin: 0 auto 0.5rem auto;
+            display: block;
+        }
+
+        .scan, .share, .show-download, #qrModal, #downloadModal, .qrModal, [data-target="#qrModal"], [data-target="#downloadModal"] {
+            display: none !important;
+        }
+
+        .nstSlider {
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 30px;
+            position: relative;
+            margin: 30px 0 20px 0;
+            width: 100%;
+        }
+
+        .nstSlider .bar {
+            background: var(--primary) !important;
+            height: 100%;
+            border-radius: 30px;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .nstSlider .leftGrip, .nstSlider .rightGrip {
+            position: absolute;
+            width: 22px;
+            height: 34px;
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 30px;
+            top: -4px;
+            cursor: grab;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            margin-left: -1px;
+        }
+
+        .nstSlider .leftLabel, .nstSlider .rightLabel {
+            position: absolute;
+            top: -28px;
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            transform: translateX(-50%);
+        }
+
+        .nstSlider .leftLabel {
+            left: 0;
+        }
+        .nstSlider .rightLabel {
+            left: 100%;
+        }
+
+        .nstSlider.nst-disabled .leftGrip, .nstSlider.nst-disabled .rightGrip {
+            pointer-events: none;
+            background: #adb5bd;
+            border-color: #6c757d;
+        }
+
+        /* 配置中心 */
+        .config-section {
+            margin-bottom: 2rem;
+            background: rgb(176, 231, 212);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .config-section h5 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary-bg);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        /* 数据查询 */
+        .query-card {
+            background: rgb(255, 255, 255);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .query-card h5 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary-bg);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        /* 表单控件 */
+        .form-control, .form-select {
+            border-radius: 0.5rem;
+            border: 1px solid #dee2e6;
+            padding: 0.5rem 0.75rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem rgba(46, 125, 50, 0.25);
+        }
+
+        /* 提示框 */
+        #toast {
+            background: rgba(46, 125, 50, 0.9) !important;
+            backdrop-filter: blur(4px);
+            border-radius: 2rem !important;
+            padding: 0.75rem 1.5rem !important;
+            font-weight: 500;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .head {
+                padding: 1rem;
+            }
+            .card-header {
+                padding: 0.75rem 1rem;
+            }
+        }
+
+        /* 登录模态框样式 */
+        #loginModal .modal-content {
+            border-radius: 1rem;
+            border: none;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+        #loginModal .modal-header {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            border-radius: 1rem 1rem 0 0;
+            border-bottom: none;
+            padding: 1.25rem 1.5rem;
+        }
+        #loginModal .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+        #loginModal .modal-body {
+            padding: 2rem 1.5rem 1.5rem;
+        }
+        #loginModal .modal-body label {
+            font-weight: 500;
+            color: #333;
+        }
+        #loginModal .modal-body .form-control {
+            border-radius: 0.5rem;
+            padding: 0.6rem 0.75rem;
+        }
+        #loginModal .modal-body .form-control:focus {
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 0.2rem rgba(46,125,50,0.2);
+        }
+        #loginModal .btn-login {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.6rem 1.5rem;
+            border-radius: 0.5rem;
+            transition: opacity 0.2s;
+        }
+        #loginModal .btn-login:hover {
+            opacity: 0.9;
+        }
+        #loginArea .user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            border: 2px solid #2e7d32;
+            border-radius: 2rem;
+            padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+            font-weight: 500;
+            color: #2e7d32;
+            font-size: 0.875rem;
+        }
+        #loginArea .user-badge .role-tag {
+            background: #2e7d32;
+            color: white;
+            border-radius: 1rem;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.75rem;
+        }
+        #loginArea .user-badge .btn-sm {
+            padding: 0.15rem 0.5rem;
+            font-size: 0.75rem;
+        }
+
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <!-- 头部 -->
+    <div class="head d-flex align-items-center gap-3 py-3">
+        <h1 class="h3 mb-0">智能农情监控与预警系统</h1>
+        <small class="text-muted">气象 · 大棚 · 数据查询 · 预警设置 · 配置中心</small>
+        <span id="loginArea" class="ms-auto">
+            <button class="btn btn-outline-success btn-sm" id="loginBtn">登录</button>
+        </span>
+    </div>
+
+    <!-- 选项卡 -->
+    <ul class="nav nav-tabs suite-tab" id="suiteTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="weather-tab" data-bs-toggle="tab" data-bs-target="#weather" type="button" role="tab">气象套件</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="greenhouse1-tab" data-bs-toggle="tab" data-bs-target="#greenhouse1" type="button" role="tab">大棚套件(光照)</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="greenhouse2-tab" data-bs-toggle="tab" data-bs-target="#greenhouse2" type="button" role="tab">大棚套件(土壤温湿度)</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="query-tab" data-bs-toggle="tab" data-bs-target="#query" type="button" role="tab">📊 数据查询</button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="threshold-tab" data-bs-toggle="tab" data-bs-target="#threshold" type="button" role="tab">⚠️ 预警设置</button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="config-tab" data-bs-toggle="tab" data-bs-target="#config" type="button" role="tab">⚙️ 配置中心</button>
+        </li>
+    </ul>
+
+    <!-- 内容区 -->
+    <div class="tab-content" id="suiteContent">
+        <!-- 气象套件 -->
+        <div class="tab-pane active" id="weather" role="tabpanel">
+            <div class="row g-3">
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">当前温度 <span id="temperStatus_weather" class="float-end text-danger">离线</span></div>
+                        <div class="card-body text-center">
+                        <div id="temp_weather" class="thermometerBlock p-3">-- °C</div>
+                        </div>
+                        </div>
+                        </div>
+                    <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">当前湿度 <span id="humidityStatus_weather" class="float-end text-danger">离线</span></div>
+                        <div class="card-body">
+                            <div id="humi_weather" class="thermometerBlock p-3">-- %</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">当前雨量 <span id="rainStatus_weather" class="float-end text-danger">离线</span></div>
+                        <div class="card-body">
+                            <div id="rain_weather" class="thermometerBlock p-3">-- mm</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">当前风向 <span id="directionStatue_weather" class="float-end text-danger">离线</span></div>
+                        <div class="card-body text-center">
+                            <div id="wind_direction_weather" class="thermometerBlock" style="padding: 0">-- °</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">当前风速 <span id="speedStatus_weather" class="float-end text-danger">离线</span></div>
+                        <div class="card-body text-center">
+                            <div id="wind_speed_weather" class="dialBlock p-3">-- m/s</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">当前光照度 <span id="lightStatus_weather" class="float-end text-danger">离线</span></div>
+                        <div class="card-body">
+                            <div id="illum_weather" class="dialBlock p-3">-- lx</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">当前大气压力 <span id="pressureStatus_weather" class="float-end text-danger">离线</span></div>
+                        <div class="card-body">
+                            <div id="pressure_weather" class="dialBlock p-3">-- hPa</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">倾倒 <span id="fallStatus_weather" class="float-end text-danger">离线</span></div>
+                        <div class="card-body text-center">
+                            <div class="dialBlock">
+                                <img id="dumpStatus_weather" src="img/diedao.png" alt="" class="device-img">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 大棚套件1 -->
+        <div class="tab-pane" id="greenhouse1" role="tabpanel">
+            <div class="row g-3">
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">当前光照度 <span id="lightLink_gh1" class="float-end text-danger">离线</span></div>
+                        <div class="card-body text-center">
+                            <div id="illum_gh1" class="dialBlock" style="width:100%; height:200px;">-- lx</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">遮阳电机 <span id="stepMotorLink_gh1" class="float-end text-danger">离线</span></div>
+                        <div class="card-body">
+                            <div class="chartBlock">
+                                <img id="stepMotorStatus_gh1" src="img/curtains-on.png" alt="" class="device-img">
+                                <div class="d-flex gap-2 mt-1 me-2">
+                                    <button class="btn btn-primary btn-sm flex-fill" id="stepMotorOn_gh1">展开</button>
+                                    <button class="btn btn-danger btn-sm flex-fill" id="stepMotorOff_gh1">收起</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">补光灯 <span id="rgbLedLink_gh1" class="float-end text-danger">离线</span></div>
+                        <div class="card-body">
+                            <div class="chartBlock">
+                                <img id="rgbLedStatus_gh1" src="img/LED-off.png" alt="" class="device-img">
+                                <div class="d-flex gap-2 mt-1 me-2">
+                                    <button class="btn btn-primary btn-sm flex-fill" id="rgbLedOn_gh1">开启</button>
+                                    <button class="btn btn-danger btn-sm flex-fill" id="rgbLedOff_gh1">关闭</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header">模式设置</div>
+                        <div class="card-body d-flex flex-column justify-content-center">
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-secondary flex-fill" id="AutoMode_gh1">自动模式</button>
+                                <button class="btn btn-primary flex-fill" id="HandMode_gh1">手动模式</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">光照阈值</div>
+                        <div class="card-body">
+                            <div class="nstSlider" id="nstSliderS_gh1" data-range_min="0" data-range_max="2000" data-cur_min="0" data-cur_max="2000">
+                                <div class="bar" id="barS_gh1"></div>
+                                <div class="leftGrip gripHighlighted" id="leftGripS_gh1" tabindex="0"></div>
+                                <div class="rightGrip" id="rightGripS_gh1" tabindex="0"></div>
+                                <div class="leftLabel nstSlider-val" id="leftLabelS_gh1">0</div>
+                                <div class="rightLabel nstSlider-val" id="rightLabelS_gh1">2000</div>
+                            </div>
+                            <small class="text-muted">超过上限打开遮阳机关闭灯光，低于下限收起遮阳机开启灯光。</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
+        <!-- 大棚套件2 -->
+        <div class="tab-pane" id="greenhouse2" role="tabpanel">
+            <div class="row g-3">
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">当前土壤温度 <span id="temperStatus_gh2" class="float-end text-danger">离线</span></div>
+                        <div class="card-body text-center">
+                            <div id="temp_gh2" class="thermometerBlock p-3">-- °C</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">当前土壤湿度 <span id="humidityStatus_gh2" class="float-end text-danger">离线</span></div>
+                        <div class="card-body">
+                            <div id="humi_gh2" class="thermometerBlock p-3">-- %</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-header">当前水泵 <span id="waterPumpStatus_gh2" class="float-end text-danger">离线</span></div>
+                        <div class="card-body text-center">
+                            <div class="dialBlock">
+                                <img id="pumpStatus_gh2" src="img/WaterPump-off.png" class="device-img">
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header">模式设置</div>
+                        <div class="card-body d-flex flex-column justify-content-center">
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-secondary flex-fill" id="autoMode_gh2">智能模式</button>
+                                <button class="btn btn-primary flex-fill" id="handMode_gh2">人工模式</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5 col-md-6">
+                    <div class="card">
+                        <div class="card-header">土壤湿度阈值</div>
+                        <div class="card-body">
+                            <div class="row g-2 align-items-center">
+                                <div class="col-5">上限：<input id="humidityTop_gh2" class="form-control" value="50"></div>
+                                <div class="col-5">下限：<input id="humidityBottom_gh2" class="form-control" value="30"></div>
+                                <div class="col-2"><button class="btn btn-primary w-100 mt-4" id="inputRange_gh2">设置</button></div>
+                            </div>
+                            <small class="text-muted d-block mt-2">湿度低于下限开启水泵，高于上限关闭水泵。</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header">手动开关</div>
+                        <div class="card-body d-flex flex-column justify-content-center">
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary flex-fill" id="pumpOn_gh2">开启</button>
+                                <button class="btn btn-danger flex-fill" id="pumpOff_gh2">关闭</button>
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <!-- 数据查询页 -->
+        <div class="tab-pane" id="query" role="tabpanel">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-white text-dark">📋 历史数据查询与导出</div>
+                        <div class="card-body">
+                            <!-- 气象套件 -->
+                            <div class="query-card">
+                                <h5 class="border-bottom pb-2">🌦️ 气象套件</h5>
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <select class="form-select" id="weatherParamSelect">
+                                            <option value="tem">温度</option>
+                                            <option value="hum">湿度</option>
+                                            <option value="rain">雨量</option>
+                                            <option value="fx">风向</option>
+                                            <option value="fs">风速</option>
+                                            <option value="light">光照度</option>
+                                            <option value="pressure">大气压力</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select class="form-select" id="weatherTimeSelect">
+                                            <option value="queryLast1H">最近1小时</option>
+                                            <option value="queryLast6H">最近6小时</option>
+                                            <option value="queryLast12H">最近12小时</option>
+                                            <option value="queryLast1D">最近1天</option>
+                                            <option value="queryLast7D">最近1周</option>
+                                            <option value="queryLast1M">最近1月</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-primary w-100" id="weatherQueryBtn">查询</button>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-success w-100" id="weatherExportBtn">导出CSV</button>
+                                    </div>
+                                <div id="weatherChart" style="height:300px; margin-top:1rem;"></div>
+                            </div>
+                        </div>
+                            <!-- 大棚套件1 -->
+                            <div class="query-card">
+                                <h5 class="border-bottom pb-2">🏡 大棚套件(光照度/遮阳/补光)</h5>
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <select class="form-select" id="gh1ParamSelect">
+                                            <option value="light">光照度</option>
+                                            <option value="motor">遮阳电机状态</option>
+                                            <option value="led">补光灯状态</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select class="form-select" id="gh1TimeSelect">
+                                            <option value="queryLast1H">最近1小时</option>
+                                            <option value="queryLast6H">最近6小时</option>
+                                            <option value="queryLast12H">最近12小时</option>
+                                            <option value="queryLast1D">最近1天</option>
+                                            <option value="queryLast7D">最近1周</option>
+                                            <option value="queryLast1M">最近1月</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-primary w-100" id="gh1QueryBtn">查询</button>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-success w-100" id="gh1ExportBtn">导出CSV</button>
+                                    </div>
+                                </div>
+                                <div id="gh1Chart" style="height:300px; margin-top:1rem;"></div>
+                            </div>
+
+                            <!-- 大棚套件2 -->
+                            <div class="query-card">
+                                <h5 class="border-bottom pb-2">🌱 大棚套件(土壤温湿度)</h5>
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <select class="form-select" id="gh2ParamSelect">
+                                            <option value="soilTem">土壤温度</option>
+                                            <option value="soilHum">土壤湿度</option>
+                                            <option value="pump">水泵状态</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select class="form-select" id="gh2TimeSelect">
+                                            <option value="queryLast1H">最近1小时</option>
+                                            <option value="queryLast6H">最近6小时</option>
+                                            <option value="queryLast12H">最近12小时</option>
+                                            <option value="queryLast1D">最近1天</option>
+                                            <option value="queryLast7D">最近1周</option>
+                                            <option value="queryLast1M">最近1月</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-primary w-100" id="gh2QueryBtn">查询</button>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-success w-100" id="gh2ExportBtn">导出CSV</button>
+                                    </div>
+                                </div>
+                                <div id="gh2Chart" style="height:300px; margin-top:1rem;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 阈值设置 ================= -->
+            <div class="tab-pane" id="threshold" role="tabpanel">
+                <div class="card">
+                    <div class="card-header bg-white text-dark">⚠️ 预警阈值配置</div>
+                    <div class="card-body">
+                        <p class="text-muted small">当传感器数值超出设定范围时，右侧面板将显示预警消息。</p>
+
+            <!-- 气象套件阈值 -->
+            <div class="config-section">
+                <h5>🌦️ 气象套件</h5>
+                <div class="row mb-2">
+                    <label class="col-sm-3 col-form-label">温度下限/上限(℃)</label>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_weather_temperature_low" value="-20"></div>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_weather_temperature_high" value="50"></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-sm-3 col-form-label">湿度下限/上限(%)</label>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_weather_humidity_low" value="0"></div>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_weather_humidity_high" value="100"></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-sm-3 col-form-label">风速下限/上限(m/s)</label>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_weather_windSpeed_low" value="0"></div>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_weather_windSpeed_high" value="30"></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-sm-3 col-form-label">光照度下限/上限(lx)</label>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_weather_light_low" value="0"></div>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_weather_light_high" value="5000"></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-sm-3 col-form-label">大气压力下限/上限(hPa)</label>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_weather_pressure_low" value="900"></div>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_weather_pressure_high" value="1100"></div>
+                </div>
+            </div>
+
+            <!-- 大棚套件1阈值 -->
+            <div class="config-section">
+                <h5>🏡 大棚套件(光照度)</h5>
+                <div class="row mb-2">
+                    <label class="col-sm-3 col-form-label">光照度下限/上限(lx)</label>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_gh1_light_low" value="0"></div>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_gh1_light_high" value="2000"></div>
+                </div>
+            </div>
+
+            <!-- 大棚套件2阈值 -->
+            <div class="config-section">
+                <h5>🌱 大棚套件(土壤温湿度)</h5>
+                <div class="row mb-2">
+                    <label class="col-sm-3 col-form-label">土壤温度下限/上限(℃)</label>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_gh2_soilTemperature_low" value="0"></div>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_gh2_soilTemperature_high" value="40"></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-sm-3 col-form-label">土壤湿度下限/上限(%)</label>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_gh2_soilHumidity_low" value="20"></div>
+                    <div class="col-sm-3"><input type="number" class="form-control" id="threshold_gh2_soilHumidity_high" value="80"></div>
+                </div>
+            </div>
+
+            <!-- 保存阈值按钮 -->
+            <div class="row mt-4">
+                <div class="col-sm-8 offset-sm-2">
+                    <button type="button" class="btn btn-success btn-lg w-100" id="saveThresholdBtn">💾 保存阈值设置</button>
+                    <p class="text-muted mt-2 small">保存后阈值将立即生效，预警消息基于新规则判断。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <!-- 配置中心 -->
+        <div class="tab-pane" id="config" role="tabpanel">
+            <div class="config-section">
+                <h5>🔑 Idkey与Server配置</h5>
+                <div class="row mb-3">
+                    <label class="col-sm-2 col-form-label">ID</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="config_id" placeholder="例如 1234567890">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <label class="col-sm-2 col-form-label">KEY</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="config_key" placeholder="例如 ABCDEFGHIJKLMNOPQRSTUVWXYZ">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <label class="col-sm-2 col-form-label">SERVER</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="config_server" placeholder="例如 api.zhiyun360.com">
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-section">
+                <h5>🌦️ 气象套件 MAC</h5>
+                <div class="row mb-3">
+                    <label class="col-sm-2 col-form-label">气象站</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="config_weather_tempHumMAC" placeholder="00:00:00:00:00:00:00:00">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <label class="col-sm-2 col-form-label">光照度传感器</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="config_weather_lightMAC" placeholder="00:00:00:00:00:00:00:00">
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-section">
+                <h5>🏡 大棚套件(光照) MAC</h5>
+                <div class="row mb-3">
+                    <label class="col-sm-2 col-form-label">光照度传感器</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="config_gh1_lightMAC" placeholder="00:00:00:00:00:00:00:00">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <label class="col-sm-2 col-form-label">步进电机</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="config_gh1_stepMotorMAC" placeholder="00:00:00:00:00:00:00:00">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <label class="col-sm-2 col-form-label">补光灯</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="config_gh1_rgbLedMAC" placeholder="00:00:00:00:00:00:00:00">
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-section">
+                <h5>🌱 大棚套件(土壤) MAC</h5>
+                <div class="row mb-3">
+                    <label class="col-sm-2 col-form-label">土壤温湿度传感器</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="config_gh2_soilMAC" placeholder="00:00:00:00:00:00:00:00">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <label class="col-sm-2 col-form-label">水泵</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="config_gh2_pumpMAC" placeholder="00:00:00:00:00:00:00:00">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-8 offset-sm-2">
+                    <button type="button" class="btn btn-success btn-lg w-100" id="saveConfigBtn">💾 保存配置并刷新页面</button>
+                    <p class="text-muted mt-2 small">保存后页面将自动刷新，所有套件将使用新配置重新连接。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 提示框 -->
+<div id="toast" style="display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); color: white; padding: 10px 20px; border-radius: 5px; z-index: 9999;">
+    <span id="toast_txt"></span>
+</div>
+
+            <!-- 右侧预警面板 -->
+            <div id="warningPanel" class="warning-panel" style="display: none;">
+                <div class="warning-header">
+                    <h6>⚠️ 预警消息</h6>
+                    <div>
+                        <button class="btn btn-sm btn-link" id="clearAllWarnings">全部清除</button>
+                        <button class="btn-close" id="closeWarningPanel" aria-label="关闭"></button>
+                    </div>
+                </div>
+                <div id="warningList" class="warning-list"></div>
+            </div>
+
+            <style>
+            .warning-panel {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                width: 320px;
+                max-height: 500px;
+                background: white;
+                border-radius: 12px;
+                box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+                z-index: 1050;
+                display: flex;
+                flex-direction: column;
+                border: 1px solid #ffc107;
+            }
+            .warning-header {
+                padding: 12px 16px;
+                background: #fff3cd;
+                color: #856404;
+                border-bottom: 1px solid #ffeeba;
+                border-radius: 12px 12px 0 0;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-weight: 600;
+            }
+            .warning-list {
+                padding: 10px;
+                overflow-y: auto;
+                max-height: 400px;
+            }
+            .warning-item {
+                background: #f8f9fa;
+                border-left: 4px solid #dc3545;
+                border-radius: 6px;
+                padding: 10px 12px;
+                margin-bottom: 8px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+                position: relative;
+                font-size: 13px;
+                padding-right: 60px;
+            }
+            .warning-item .close-item {
+                position: absolute;
+                top: 6px;
+                right: 30px;
+                cursor: pointer;
+                color: #999;
+                font-size: 16px;
+                line-height: 1;
+            }
+            .warning-item .history-link {
+                position: absolute;
+                top: 6px;
+                right: 8px;
+                cursor: pointer;
+                color: #007bff;
+                font-size: 18px;
+                line-height: 1;
+            }
+            .warning-item .history-link:hover {
+                color: #0056b3;
+            }
+            .warning-item .sensor-name {
+                font-weight: 600;
+                color: #dc3545;
+                margin-bottom: 4px;
+                padding-right: 20px;
+            }
+            .warning-item .sensor-value {
+                font-size: 12px;
+                color: #666;
+            }
+            </style>
+
+<!-- 登录模态框 -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="loginModalLabel">用户登录</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="loginUsername" class="form-label">用户名</label>
+                        <input type="text" class="form-control" id="loginUsername" placeholder="请输入用户名" autocomplete="username">
+                    </div>
+                    <div class="mb-3">
+                        <label for="loginPassword" class="form-label">密码</label>
+                        <input type="password" class="form-control" id="loginPassword" placeholder="请输入密码" autocomplete="current-password">
+                    </div>
+                    <div class="mb-2 text-danger small" id="loginError" style="display:none;"></div>
+                    <button type="submit" class="btn btn-login w-100">登 录</button>
+                </form>
+                <div class="text-center mt-3">
+                    <small class="text-muted">默认账号: admin / admin123</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 脚本引入 -->
+<script src="js/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/jquery.nstSlider.min.js"></script>
+<script src="js/charts/fusioncharts/fusioncharts.js"></script>
+<script src="js/charts/fusioncharts/fusioncharts.charts.js"></script>
+<script src="js/charts/fusioncharts/fusioncharts.widgets.js"></script>
+<script src="js/charts/fusioncharts/themes/fusioncharts.theme.fint.js"></script>
+<script src="js/charts/echarts.min.js"></script>
+<script src="https://code.highcharts.com/highcharts.js"></script>
+<script src="js/WSN/WSNHistory.js"></script>
+<script src="js/WSN/WSNRTConnect.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
